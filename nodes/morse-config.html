@@ -1,0 +1,41 @@
+<script type="text/javascript">
+  RED.nodes.registerType('morse-config', {
+    category: 'config',
+    defaults: {
+      name: { value: '' },
+      baseUrl: { value: 'https://inference.trymorse.ai/v1', required: true },
+    },
+    credentials: {
+      apiKey: { type: 'password' },
+    },
+    label: function () {
+      return this.name || 'Morse';
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="morse-config">
+  <div class="form-row">
+    <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-config-input-name" placeholder="Morse" />
+  </div>
+  <div class="form-row">
+    <label for="node-config-input-apiKey"><i class="fa fa-key"></i> API key</label>
+    <input type="password" id="node-config-input-apiKey" placeholder="sk_morse_..." />
+  </div>
+  <div class="form-row">
+    <label for="node-config-input-baseUrl"><i class="fa fa-globe"></i> Base URL</label>
+    <input type="text" id="node-config-input-baseUrl" />
+  </div>
+</script>
+
+<script type="text/html" data-help-name="morse-config">
+  <p>A Morse API key and endpoint, shared by Morse nodes.</p>
+  <h3>Properties</h3>
+  <dl class="message-properties">
+    <dt>API key <span class="property-type">string</span></dt>
+    <dd>Create one in the <a href="https://console.trymorse.ai" target="_blank">Morse console</a> and add credits; a key pays from them.</dd>
+    <dt>Base URL <span class="property-type">string</span></dt>
+    <dd>Defaults to <code>https://inference.trymorse.ai/v1</code>.</dd>
+  </dl>
+</script>

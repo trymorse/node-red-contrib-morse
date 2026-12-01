@@ -1,0 +1,45 @@
+[
+  {
+    "id": "a1f0c0de00000001",
+    "type": "inject",
+    "name": "prompt",
+    "props": [{ "p": "payload" }],
+    "repeat": "",
+    "once": false,
+    "topic": "",
+    "payload": "Summarise what a TEE is in two sentences.",
+    "payloadType": "str",
+    "x": 130,
+    "y": 80,
+    "wires": [["a1f0c0de00000002"]]
+  },
+  {
+    "id": "a1f0c0de00000002",
+    "type": "morse-chat",
+    "name": "",
+    "morse": "a1f0c0de00000004",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "systemPrompt": "Be brief.",
+    "temperature": "",
+    "maxTokens": "",
+    "x": 330,
+    "y": 80,
+    "wires": [["a1f0c0de00000003"]]
+  },
+  {
+    "id": "a1f0c0de00000003",
+    "type": "debug",
+    "name": "reply",
+    "active": true,
+    "complete": "payload",
+    "x": 520,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "a1f0c0de00000004",
+    "type": "morse-config",
+    "name": "Morse",
+    "baseUrl": "https://inference.trymorse.ai/v1"
+  }
+]

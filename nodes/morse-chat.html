@@ -1,0 +1,95 @@
+<script type="text/javascript">
+  RED.nodes.registerType('morse-chat', {
+    category: 'AI',
+    color: '#8FB8F2',
+    defaults: {
+      name: { value: '' },
+      morse: { value: '', type: 'morse-config', required: true },
+      model: { value: 'deepseek/deepseek-v4.1-flash', required: true },
+      systemPrompt: { value: '' },
+      temperature: { value: '', validate: RED.validators.number(true) },
+      maxTokens: { value: '', validate: RED.validators.number(true) },
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: 'morse.png',
+    label: function () {
+      return this.name || this.model || 'morse chat';
+    },
+    paletteLabel: 'morse chat',
+    oneditprepare: function () {
+      const current = this.model;
+      const select = $('#node-input-model-list');
+      const input = $('#node-input-model');
+      $.getJSON('morse/models')
+        .done(function (models) {
+          select.empty();
+          models.forEach(function (m) {
+            select.append($('<option></option>').val(m.id).text(m.label + ' (' + m.id + ')'));
+          });
+          if (current) select.val(current);
+          select.show();
+          select.on('change', function () { input.val(select.val()); });
+        })
+        .fail(function () { select.hide(); });
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="morse-chat">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-morse"><i class="fa fa-key"></i> Morse</label>
+    <input type="text" id="node-input-morse" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-model"><i class="fa fa-cube"></i> Model</label>
+    <input type="text" id="node-input-model" placeholder="deepseek/deepseek-v4.1-flash" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-model-list">&nbsp;</label>
+    <select id="node-input-model-list" style="width: 70%; display: none;"></select>
+  </div>
+  <div class="form-row">
+    <label for="node-input-systemPrompt"><i class="fa fa-file-text-o"></i> System</label>
+    <input type="text" id="node-input-systemPrompt" placeholder="optional" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-temperature"><i class="fa fa-thermometer-half"></i> Temperature</label>
+    <input type="text" id="node-input-temperature" placeholder="default" />
+  </div>
+  <div class="form-row">
+    <label for="node-input-maxTokens"><i class="fa fa-text-width"></i> Max tokens</label>
+    <input type="text" id="node-input-maxTokens" placeholder="default" />
+  </div>
+</script>
+
+<script type="text/html" data-help-name="morse-chat">
+  <p>Sends a prompt to a chat model on Morse, a private, OpenAI-compatible inference API, and returns the reply.</p>
+  <h3>Inputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">string</span></dt>
+    <dd>The prompt.</dd>
+    <dt class="optional">messages <span class="property-type">array</span></dt>
+    <dd>A full OpenAI-style message list; used instead of <code>payload</code> when set.</dd>
+    <dt class="optional">system <span class="property-type">string</span></dt>
+    <dd>Overrides the configured system prompt.</dd>
+    <dt class="optional">model <span class="property-type">string</span></dt>
+    <dd>Overrides the configured model id, e.g. <code>moonshotai/kimi-k3.1-pro</code>.</dd>
+    <dt class="optional">temperature, max_tokens <span class="property-type">number</span></dt>
+    <dd>Override the configured values.</dd>
+  </dl>
+  <h3>Outputs</h3>
+  <dl class="message-properties">
+    <dt>payload <span class="property-type">string</span></dt>
+    <dd>The model's reply.</dd>
+    <dt>morse <span class="property-type">object</span></dt>
+    <dd>The full chat completion response, including <code>usage</code>.</dd>
+  </dl>
+  <h3>Details</h3>
+  <p>The model list loads from <code>https://inference.trymorse.ai/v1/models</code>. Uncensored variants (ids ending in <code>-uncensored</code>) use paid credits.
+  See the <a href="https://trymorse.ai/inference/docs" target="_blank">Morse docs</a>.</p>
+</script>
