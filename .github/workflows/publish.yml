@@ -1,0 +1,39 @@
+# Publishes node-red-contrib-morse to npm from a release tag through npm's trusted publishing: npm takes this
+# workflow's OIDC token in place of a stored token, and signs provenance that names this repository and commit.
+# npm's trusted publisher names this file and the npm environment, whose required reviewer approves each run.
+name: publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - '*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # npm 11.5.1 or later exchanges the OIDC token by itself; node 24 bundles it.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+      - name: The tag names package.json's version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          [ "${TAG#v}" = "$version" ] || { echo "::error::tag $TAG does not name version $version"; exit 1; }
+      - run: npm test
+      - run: npm publish --ignore-scripts --access public
